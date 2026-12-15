@@ -34,7 +34,7 @@ class RouteProblem(search2.Problem):
         current_building, remaining = state
         if (len(remaining) == 0):
             return campus.distBetweenBuildings(current_building, self.goal)
-        worst = 0
+        worst = 0 
         for r in remaining:
             trip = campus.distBetweenBuildings(current_building, r) + campus.distBetweenBuildings(r, self.goal)
             if (trip > worst):

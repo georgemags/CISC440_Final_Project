@@ -3,10 +3,13 @@ import math
 import matplotlib.pyplot as plt
 import constants as const
 
-# Handles campus-related stuff; LEED levels, building data, etc.
+# Handles campus-related stuff; building data, connections, etc.
 
 # Make sure to use Anaconda Python otherwise pandas won't be prebuilt in.
 # These .csvs were edited to remove the MusicBuilding and LorasHall (Loras Hall was demolished) and some connections (not much) were added.
+# For instance, Ireland Hall is not an island anymore. Minneapolis campus buildings (Terrace and Law School) are no longer connected to any
+# building on the main St. Paul campus. As for the connections made, buildings that have a physical connection (such as the underground tunnels) 
+# were given edges.
 buildings_df = pd.read_csv("improvedBuildingCoordinates.csv") # Edited copy.
 edges_df = pd.read_csv("improvedBuildingEdges.csv") # Edited copy. Terrace and Law School are an intentionally an island (They're on the Minneapolis campus.) for demonstrative purposes.
 

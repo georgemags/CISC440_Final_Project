@@ -11,5 +11,12 @@ STARTING_POINT = "ARC" # It's the closest thing to the PHP building; basically t
 
 LIMIT = 200 # Maximum number of iterations for simulated annealing; can be adjusted.
 
+# Level 5 is LEED Certified level, Level 10 is LEED Silver, Level 15 is LEED Gold, Level 20 is LEED Platinum.
+LEVELS = 20
 
-
+# We can thus possibly look at another one of the databases provided if we use LEED levels.
+# Five of our buildings are already LEED certified:
+# ASC is LEED Gold, Frey Hall is LEED Platinum, SCC is LEED Gold, and Tommie North is LEED Silver.
+# Depending on how we want to implement the random demand spikes that affect each building, we can have
+# an inverse relationship between a building's level and its demand spike severity (higher level = lower random demand spike, 
+# low level = higher random demand spike).
