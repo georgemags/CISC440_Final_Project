@@ -37,7 +37,7 @@ class Building:
 
         self.stock[resource] += units
     
-    def upgrade(self, cost):
+    def upgrade(self):
         if self.level >= const.LEVELS:
             return False
 
@@ -73,7 +73,7 @@ class GameState:
     def start_round(self):
         self.campus_event = dp.generate_campus_event(self.rng)
 
-        self.predications = dp.predict_all_buildings(
+        self.predictions = dp.predict_all_buildings(
             self.buildings,
             self.campus_event
         )
@@ -82,22 +82,24 @@ class GameState:
     def buy_resources(self, resource, amount):
         pass
         
-    def buy_upgrades(self, building_name, resource):
-        building = self.buildings[building_name]
+def buy_upgrades(self, building_name, cost):
 
-        if cost < 0 or self.budget < cost: 
-            return False
+    building = self.buildings[building_name]
 
-        if building.upgrade():
-            self.budget -= const
-
-            self.predictions = dp.predict_all_buildings(
-                self.buildings,
-                self.campus_event
-            )
-
-            return True
+    if cost < 0 or self.budget < cost:
         return False
+
+    if building.upgrade():
+        self.budget -= cost
+
+        self.predictions = dp.predict_all_buildings(
+            self.buildings,
+            self.campus_event
+        )
+
+        return True
+
+    return False
 
     def random_events(self):
 
@@ -113,7 +115,7 @@ class GameState:
                     self.rng
                 )
 
-                enmet += building.apply_demand(
+                unmet += building.apply_demand(
                     resource,
                     amount
                 )
@@ -143,38 +145,14 @@ def displayState(self):
 
 if __name__ == "__main__":
 
-    game = GameState(seed=100)
+        print("\nTesting Building Upgrades")
 
-    building = game.buildings["ARC"]
+    print("Starting Level:", game.buildings["ARC"].level)
+    print("Starting Budget:", game.budget)
 
-    print("Round:", game.round)
-    print("Campus Event:", game.campus_event)
+    upgraded = game.buy_upgrades("ARC", 100)
 
-    print("\nStarting Resources:")
-    print(building.stock)
-
-    print("\nStarting Points:")
-    print(building.points)
-
-    print("\nBayesian Predictions:")
-    print(game.predictions["ARC"])
-
-    unmet = game.random_events()
-
-    print("\nResources After Demand:")
-    print(building.stock)
-
-    print("\nUpdated Points:")
-    print(building.points)
-
-    print("\nTotal Campus Unmet Demand:")
-    print(unmet)
-
-    print("\nTesting Building Efficiency")
-
-low_level = dp.predict_demand(5, True)
-
-high_level = dp.predict_demand(15, True)
-
-print(f"Level 5 expected demand: {low_level:.2f}")
-print(f"Level 15 expected demand: {high_level:.2f}")
+    print("Upgrade Successful:", upgraded)
+    print("Updated Level:", game.buildings["ARC"].level)
+    print("Updated Budget:", game.budget)
+    print("Updated Predictions:", game.predictions["ARC"])
