@@ -33,10 +33,27 @@ class AllocationProblem(search1.Problem):
         super().__init__(tuple(start))
     
     def actions(self, state):
-        pass
+        acts = []
+        num_b = len(self.buildings)
+        num_r = len(const.RESOURCES)
+        for r in range(num_r):
+            used = sum(state[b][r] for b in range(num_b))
+            limit = self.inventory[const.RESOURCES[r]]
+            for b in range(num_b):
+                if used < limit:
+                    acts.append(("add", b, r))
+                if state[b][r] > 0:
+                    acts.append(("remove", b, r))
+        return acts
     
     def result(self, state, action):
-        pass
+        todo, b, r = action
+        grid = [list(row) for row in state]
+        if todo == "add":
+            grid[b][r] += 1
+        if todo == "remove":
+            grid[b][r] -= 1
+        return tuple(tuple(row) for row in grid)
     
     
     # I was thinking maybe adding all four resources with weight 0.25 and then the path cost?
