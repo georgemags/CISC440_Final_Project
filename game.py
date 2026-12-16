@@ -173,12 +173,12 @@ class GameState:
 
                 required[resource] += amount
 
-            for resource in required:
+        for resource in required:
 
-                if required[resource] > self.inventory[resource]:
-                    return False
+            if required[resource] > self.inventory[resource]:
+                return False
 
-            return True
+        return True
     
     def buy_upgrades(self, building_name, cost):
 
@@ -237,7 +237,7 @@ class GameState:
     
     def advanceRound(self, allocation): # Advance the game to the next round
 
-        if self.round > const.MAX_ROUNDS:
+        if self.game_over():
             return False
 
         if not self.validate_allocation(allocation):
@@ -268,7 +268,7 @@ class GameState:
 
         self.round += 1
 
-        if self.round <= const.MAX_ROUNDS:
+        if not self.game_over():
 
             self.budget += const.PAYCHECK
 
@@ -279,7 +279,14 @@ class GameState:
     def game_over(self):
 
         return self.round > const.MAX_ROUNDS
-    
+
+    def has_won(self):
+
+        if not self.game_over():
+            return False
+
+        return self.campus_score() >= const.TARGET_SCORE 
+       
     # The idea is that you'll input a number (has to be lower than the limit 200 in advisor.py)
     # and the advisor will tell you what running simulated annealing that many times will cost you.
     # You can then confirm if you want to do that, and if you do, it'll advance the game to the next round.
@@ -299,35 +306,33 @@ class GameState:
 
 if __name__ == "__main__":
 
-    print("\nTesting Complete Round")
+    print("\nTesting Complete Game")
 
     game = GameState(seed=100)
 
-    game.buy_resources("trash_bags", 10)
-    game.buy_resources("lightbulbs", 5)
+    while not game.game_over():
 
-    allocation = {
-        "FieldHouse": {
-            "trash_bags": 5,
-            "lightbulbs": 3
-        },
-        "Track": {
-            "trash_bags": 2
-        }
-    }
+        current_round = game.round
 
-    print("\nBefore Round")
-    print("Round:", game.round)
-    print("Budget:", game.budget)
-    print("Inventory:", game.inventory)
+        success = game.advanceRound({})
 
-    success = game.advanceRound(allocation)
+        if not success:
+            print("Error advancing round")
+            break
 
-    print("\nAfter Round")
-    print("Round Successful:", success)
-    print("Round:", game.round)
-    print("Budget:", game.budget)
-    print("Inventory:", game.inventory)
-    print("Total Demand:", game.total_demand)
-    print("Total Unmet:", game.total_unmet)
-    print(f"Campus Score: {game.campus_score():.2f}%")
+        print(f"\nRound {current_round}")
+        print(f"Budget: ${game.budget:.2f}")
+        print(f"Total Demand: {game.total_demand}")
+        print(f"Total Unmet: {game.total_unmet}")
+        print(f"Campus Score: {game.campus_score():.2f}%")
+
+    print("\n========================")
+    print("GAME OVER")
+    print("========================")
+
+    print(f"Final Score: {game.campus_score():.2f}%")
+
+    if game.has_won():
+        print("You Win!")
+    else:
+        print("You Lose!")
