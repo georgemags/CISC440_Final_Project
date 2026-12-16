@@ -139,7 +139,7 @@ def gamePlay():
             purchase_menu(game)
 
         elif choice == "2":
-            print("Allocate Resources")
+            allocation_menu(game, allocation)
 
         elif choice == "3":
             print("Upgrade Building")
@@ -241,6 +241,139 @@ def purchase_menu(game):
 
     else:
         print("\nPuchase cancelled")
+
+def allocation_menu(game, allocation):
+    
+    print("\n" + "=" * 60)
+    print("Allocate Resources".center(60))
+    print("=" * 60)
+
+    buildings = list(game.buildings.keys())
+
+    for i, building in enumerate(buildings, start=1):
+
+        print(f"[{i}] {building}")
+
+    print("[0] Return")
+
+    choice = input ("\nSelect a building: ").strip()
+
+    if choice == "0":
+        return
+
+    if not choice.isdecimal():
+        print("Invalid Selection")
+        return
+
+    choice = int(choice)
+
+    if choice < 1 or choice > len(buildings):
+        print("Invalid building")
+        return
+
+    building_name = buildings[choice - 1]
+
+    print(f"\nSelect Building: {building_name}")
+
+    print(f"\n{'Resource':<25} {'Available':<15} {'Building Stock'}")
+    print("-" * 60)
+
+    for i, resource in enumerate(const.RESOURCES, start=1):
+
+        name = resource.replace("_", " ").title()
+
+        player_stock = game.inventory[resource]
+
+        building_stock = game.buildings[building_name].stock[resource]
+
+        print(f"[{i}] {name:<21} {player_stock:<15} {building_stock}")
+
+    choice = input("\nSelect a Resource: ").strip()
+
+    if not choice.isdecimal():
+        print("Invalid Selection")
+        return
+
+    choice = int(choice)
+
+    if choice < 1 or choice > len(const.RESOURCES):
+        print("Invalid resource")
+        return
+    
+
+    resource = const.RESOURCES[choice - 1]
+
+    quantity = input("Enter quantity: ").strip()
+
+    if not quantity.isdecimal() or int(quantity) <= 0:
+        print("Invalid quantity")
+        return
+
+    quantity = int(quantity)
+
+    already_allocated = 0
+
+    for resources in allocation.values():
+        already_allocated += resources.get(resource, 0)
+
+    available = game.inventory[resource] - already_allocated
+
+    if quantity > available:
+        print("Insufficient available inventory")
+        print(f"Remaining available: {available}")
+
+        return
+
+    if building_name not in allocation:
+
+        if len(allocation) >= const.MAX_STOPS:
+
+            print("Maximum delivery stops reached")
+            return
+        allocation[building_name] = {}
+
+    current_amount = allocation[building_name].get(resource, 0)
+
+    allocation[building_name][resource] = (
+        current_amount + quantity
+    )
+
+    print("\nAllocation added successsfully")
+
+    print(f"Building: {building_name}")
+    print(f"Resource: {resource}")
+    print(f"Quantity added: {quantity}")
+
+    print("\nCurrent Delivery Plan")
+    print("=" * 60)
+
+    for building, resource in allocation.items():
+
+        print(f"\n{building}")
+
+        for item, amount in resource.items():
+
+            name = item.replace("_", " ").title()
+
+            print(f"  {name}: {amount}")
+
+    route = game.calculate_route(list(allocation.keys()))
+
+    if route is not None:
+
+        path, distance, cost = route
+
+        print("\nA* Delivery Route")
+        print("-" * 60)
+
+        print(" -> ".join(path))
+        print(f"Distance: {distance:.2f} meters")
+        print(f"Transportation Cost: ${cost:.2f}")
+
+        if cost > game.budget:
+            print("Warning: insufficient transportation budget")
+    
+
 
 def simulator():
     print("\nStarting Simulation...")
