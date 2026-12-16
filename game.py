@@ -37,8 +37,12 @@ class Building:
 
         self.stock[resource] += units
     
-    def upgrade(self, cost):
-        pass
+    def upgrade(self):
+        if self.level >= const.LEVELS:
+            return False
+
+        self.level += 1
+        return True
 
 # Actual game itself.
 # NOTE: Assuming that an unnamed crew is choosing the five buildings to visit per round, routing.py WILL LIKELY NEED TO BE CHANGED so that the crew prioritizes buildings 
@@ -69,7 +73,7 @@ class GameState:
     def start_round(self):
         self.campus_event = dp.generate_campus_event(self.rng)
 
-        self_predications = dp.predict_all_buildings(
+        self.predictions = dp.predict_all_buildings(
             self.buildings,
             self.campus_event
         )
@@ -78,8 +82,25 @@ class GameState:
     def buy_resources(self, resource, amount):
         pass
         
-    def buy_upgrades(self, building_name, resource):
-        pass
+    def buy_upgrades(self, building_name, cost):
+
+        building = self.buildings[building_name]
+
+        if cost < 0 or self.budget < cost:
+            return False
+
+        if building.upgrade():
+            self.budget -= cost
+
+            self.predictions = dp.predict_all_buildings(
+                self.buildings,
+                self.campus_event
+            )
+
+            return True
+
+        return False
+
     def random_events(self):
 
         unmet = 0
@@ -94,12 +115,12 @@ class GameState:
                     self.rng
                 )
 
-                enmet += building.apply_demand(
+                unmet += building.apply_demand(
                     resource,
                     amount
                 )
 
-            return unmet
+        return unmet
     
     def advanceRound(self, allocation): # Advance the game to the next round
         pass
@@ -113,10 +134,10 @@ class GameState:
     
     # Function for the UI display for the user
     def displayState(self):
-        for name in self.buildings:
-            building = self.buildings[name]
-            print(f"Building: {building.name}, Points: {building.points}, Level: {building.upgrade_levels}")
-            for r in name.stock:
+        for name, building in self.buildings.items():
+            print(f"Building: {name}, Points: {building.points}, Level: {building.level}")
+
+            for r in building.stock:
                 print(f"Resource: {r}, Stock: {building.stock[r]}")
 
 
@@ -126,36 +147,15 @@ if __name__ == "__main__":
 
     game = GameState(seed=100)
 
-    building = game.buildings["ARC"]
+    print("\nTesting Building Upgrades")
 
-    print("Round:", game.round)
-    print("Campus Event:", game.campus_event)
+    print("Starting Level:", game.buildings["ARC"].level)
+    print("Starting Budget:", game.budget)
+    print("Starting Predictions:", game.predictions["ARC"])
 
-    print("\nStarting Resources:")
-    print(building.stock)
+    upgraded = game.buy_upgrades("ARC", 100)
 
-    print("\nStarting Points:")
-    print(building.points)
-
-    print("\nBayesian Predictions:")
-    print(game.predictions["ARC"])
-
-    unmet = game.random_events()
-
-    print("\nResources After Demand:")
-    print(building.stock)
-
-    print("\nUpdated Points:")
-    print(building.points)
-
-    print("\nTotal Campus Unmet Demand:")
-    print(unmet)
-
-    print("\nTesting Building Efficiency")
-
-low_level = dp.predict_demand(5, True)
-
-high_level = dp.predict_demand(15, True)
-
-print(f"Level 5 expected demand: {low_level:.2f}")
-print(f"Level 15 expected demand: {high_level:.2f}")
+    print("Upgrade Successful:", upgraded)
+    print("Updated Level:", game.buildings["ARC"].level)
+    print("Updated Budget:", game.budget)
+    print("Updated Predictions:", game.predictions["ARC"])
