@@ -38,7 +38,11 @@ class Building:
         self.stock[resource] += units
     
     def upgrade(self, cost):
-        pass
+        if self.level >= const.LEVELS:
+            return False
+
+        self.level += 1
+        return True
 
 # Actual game itself.
 # NOTE: Assuming that an unnamed crew is choosing the five buildings to visit per round, routing.py WILL LIKELY NEED TO BE CHANGED so that the crew prioritizes buildings 
@@ -69,7 +73,7 @@ class GameState:
     def start_round(self):
         self.campus_event = dp.generate_campus_event(self.rng)
 
-        self_predications = dp.predict_all_buildings(
+        self.predications = dp.predict_all_buildings(
             self.buildings,
             self.campus_event
         )
@@ -79,7 +83,22 @@ class GameState:
         pass
         
     def buy_upgrades(self, building_name, resource):
-        pass
+        building = self.buildings[building_name]
+
+        if cost < 0 or self.budget < cost: 
+            return False
+
+        if building.upgrade():
+            self.budget -= const
+
+            self.predictions = dp.predict_all_buildings(
+                self.buildings,
+                self.campus_event
+            )
+
+            return True
+        return False
+
     def random_events(self):
 
         unmet = 0
@@ -112,12 +131,12 @@ class GameState:
         pass
     
     # Function for the UI display for the user
-    def displayState(self):
-        for name in self.buildings:
-            building = self.buildings[name]
-            print(f"Building: {building.name}, Points: {building.points}, Level: {building.upgrade_levels}")
-            for r in name.stock:
-                print(f"Resource: {r}, Stock: {building.stock[r]}")
+def displayState(self):
+    for name, building in self.buildings.items():
+        print(f"Building: {name}, Points: {building.points}, Level: {building.level}")
+
+        for r in building.stock:
+            print(f"Resource: {r}, Stock: {building.stock[r]}")
 
 
 ## testing 
