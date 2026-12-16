@@ -5,13 +5,13 @@ import random
 
 import campus
 import constants as const
-import advisor
+
 
 # To do: Implement upgrade themselves, benefits, budget, etc / whatever used in the game itself and add simulated annealing.
 
 # Used for simulated annealing.
 class AllocationProblem(search1.Problem):
-    def __init__(self, building_list, levels, inventory, predicted_demand):
+    def __init__(self, building_list, levels, inventory, predicted_demand, current_stock):
         self.buildings = building_list # Building order; the five chosen stops that the crew chose to visit.
         self.levels = levels # The maximum level of upgrades that can be done for each building.
         self.inventory = inventory # Player's current inventory.
@@ -23,6 +23,7 @@ class AllocationProblem(search1.Problem):
         # Ergo, by knowing what a "typical" demand spike is for each building level, the advisor can make a better 
         # allocation suggestion.
         self.predicted_demand = predicted_demand
+        self.current_stock = current_stock
         
         start = [] 
         for b in building_list:
@@ -58,15 +59,13 @@ class AllocationProblem(search1.Problem):
     
     # I was thinking maybe adding all four resources with weight 0.25 and then the path cost?
     def value(self, state):
-        need = 0 # Building has a shortage of resources.
+        total_shortage = 0 # Building has a shortage of resources.
         for i in range(len(self.buildings)):
             building = self.buildings[i]
-            
-            # NEEDS IMPLEMENTATION
-            # This is gonna need attention; because the "levels" represents an upgrade a building has (up to 20, the LEED Platinum Level; the max level)
-            # the random generated demand will be considerably lower. In other words, this implmentation depends on HOW the random demand is
-            # generated: if the advisor has a somewhat reliable way to PREDICT the demand (Bayesian network?) then the advisor can make a
-            # better allocation.
             for j in range(len(const.RESOURCES)):
-                pass
-        pass
+                resource = const.RESOURCES[j]
+                have = self.current_stock[building][resource] + state[i][j]
+                need = self.predicted_demand[building][resource]
+                if need > have:
+                    total_shortage += need - have
+        return -total_shortage
