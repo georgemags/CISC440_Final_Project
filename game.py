@@ -82,24 +82,24 @@ class GameState:
     def buy_resources(self, resource, amount):
         pass
         
-def buy_upgrades(self, building_name, cost):
+    def buy_upgrades(self, building_name, cost):
 
-    building = self.buildings[building_name]
+        building = self.buildings[building_name]
 
-    if cost < 0 or self.budget < cost:
+        if cost < 0 or self.budget < cost:
+            return False
+
+        if building.upgrade():
+            self.budget -= cost
+
+            self.predictions = dp.predict_all_buildings(
+                self.buildings,
+                self.campus_event
+            )
+
+            return True
+
         return False
-
-    if building.upgrade():
-        self.budget -= cost
-
-        self.predictions = dp.predict_all_buildings(
-            self.buildings,
-            self.campus_event
-        )
-
-        return True
-
-    return False
 
     def random_events(self):
 
@@ -120,7 +120,7 @@ def buy_upgrades(self, building_name, cost):
                     amount
                 )
 
-            return unmet
+        return unmet
     
     def advanceRound(self, allocation): # Advance the game to the next round
         pass
@@ -133,22 +133,25 @@ def buy_upgrades(self, building_name, cost):
         pass
     
     # Function for the UI display for the user
-def displayState(self):
-    for name, building in self.buildings.items():
-        print(f"Building: {name}, Points: {building.points}, Level: {building.level}")
+    def displayState(self):
+        for name, building in self.buildings.items():
+            print(f"Building: {name}, Points: {building.points}, Level: {building.level}")
 
-        for r in building.stock:
-            print(f"Resource: {r}, Stock: {building.stock[r]}")
+            for r in building.stock:
+                print(f"Resource: {r}, Stock: {building.stock[r]}")
 
 
 ## testing 
 
 if __name__ == "__main__":
 
-        print("\nTesting Building Upgrades")
+    game = GameState(seed=100)
+
+    print("\nTesting Building Upgrades")
 
     print("Starting Level:", game.buildings["ARC"].level)
     print("Starting Budget:", game.budget)
+    print("Starting Predictions:", game.predictions["ARC"])
 
     upgraded = game.buy_upgrades("ARC", 100)
 
