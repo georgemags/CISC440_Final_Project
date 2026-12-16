@@ -127,6 +127,8 @@ def gamePlay():
 
     game = GameState()
 
+    allocation = {}
+
     while not game.game_over():
 
         display_game(game)
@@ -134,7 +136,7 @@ def gamePlay():
         choice = action_menu()
 
         if choice == "1":
-            print("Purchase Resources")
+            purchase_menu(game)
 
         elif choice == "2":
             print("Allocate Resources")
@@ -179,6 +181,66 @@ def gamePlay():
 
     input("\nPress Enter to return to the main menu...")
 
+def purchase_menu(game):
+
+    print("\n" + "=" * 60)
+    print("Purchase Resouces".center(60))
+
+    print("=" * 60)
+
+    print(f"\nAvailable Budget: ${game.budget:.2f}")
+    print(f"Cost per Unit: ${const.COST_PER_RESOURCE_UNIT:.2f}")
+
+    print()
+
+    for i, resource in enumerate(const.RESOURCES, start=1):
+
+        name = resource.replace("_", " ").title()
+
+        print(f"[{i}] {name}")
+
+    print(f"[{len(const.RESOURCES) + 1}] Return")
+
+    choice = input("\nSelect a resource: ").strip()
+
+    if choice == str(len(const.RESOURCES) + 1):
+        return
+
+    if not choice.isdecimal():
+        print("invalid selection")
+        return
+
+    choice = int(choice)
+
+    resource = const.RESOURCES[choice - 1]
+
+    quantity = input("Enter quantity: ").strip()
+
+    if not quantity.isdecimal() or int(quantity) <= 0:
+        print("Invalid quantity.")
+        return
+
+    quantity = int(quantity)
+
+    cost = quantity * const.COST_PER_RESOURCE_UNIT
+
+    print(f"Total Cost: ${cost:.2f}")
+
+    confirm = input("Confirm purchase? Y/N: ").strip().lower()
+
+    if confirm == "y":
+
+        if game.buy_resources(resource, quantity):
+
+            print("\nPurchase successful")
+            print(f"Remaining budget: ${game.budget:.2f}")
+
+        else:
+            print("\nPurchase failed. Not enough funds")
+
+
+    else:
+        print("\nPuchase cancelled")
 
 def simulator():
     print("\nStarting Simulation...")
