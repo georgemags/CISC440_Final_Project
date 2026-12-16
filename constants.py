@@ -14,6 +14,11 @@ LIMIT = 200 # Maximum number of iterations for simulated annealing; can be adjus
 # Level 5 is LEED Certified level, Level 10 is LEED Silver, Level 15 is LEED Gold, Level 20 is LEED Platinum.
 LEVELS = 20
 
+# Bayesian Network 
+EFFICIENCY_THRESHOLD = 10
+NORMAL_DEMAND = 2
+HIGH_DEMAND = 6
+
 # We can thus possibly look at another one of the databases provided if we use LEED levels.
 # Five of our buildings are already LEED certified:
 # ASC is LEED Gold, Frey Hall is LEED Platinum, SCC is LEED Gold, and Tommie North is LEED Silver.
