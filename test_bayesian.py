@@ -13,7 +13,7 @@ class TestBayesianNetwork(unittest.TestCase):
 
         self.assertAlmostEqual(event, .74)
 
-        self.assertAlmostEqual(event, no_event)
+        self.assertGreater(event, no_event)
 
     def test_efficiency_reduces_demand(self):
 
@@ -36,7 +36,7 @@ class TestBayesianNetwork(unittest.TestCase):
 
         self.assertAlmostEqual(game.buildings["ARC"].level, 9)
 
-        before = game.predication["ARC"]["trash_bags"]
+        before = game.predictions["ARC"]["trash_bags"]
 
         upgraded = game.buy_upgrades("ARC", 100)
 
