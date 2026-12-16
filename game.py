@@ -62,7 +62,12 @@ class GameState:
         self.rng = random.Random(seed)
         self.round = 1 # Start of the game.
         self.budget = const.START_BUDGET
+
         self.inventory = {}
+        
+        self.total_demand = 0
+        self.total_unmet = 0
+
         for r in const.RESOURCES:
             self.inventory[r] = 0
         self.buildings = {}
@@ -80,8 +85,101 @@ class GameState:
     
     # Tenative method definitions; use or remove or replace; up to you.
     def buy_resources(self, resource, amount):
-        pass
-        
+
+        if self.game_over():
+            return False
+
+        if resource not in self.inventory:
+            return False
+
+        if type(amount) is not int or amount <= 0:
+            return False
+
+        cost = amount * const.COST_PER_RESOURCE_UNIT
+
+        if self.budget < cost:
+            return False
+
+        self.budget -= cost
+
+        self.inventory[resource] += amount
+
+        return True
+
+    def allocate_resources(self, building_name, resource, amount):
+
+        if building_name not in self.buildings:
+            return False
+
+        if resource not in self.inventory:
+            return False
+
+        if type(amount) is not int or amount <= 0:
+            return False
+
+        if self.inventory[resource] < amount:
+            return False
+
+        self.inventory[resource] -= amount
+
+        self.buildings[building_name].receive(resource, amount)
+
+        return True
+
+    def calculate_route(self, buildings):
+
+        if not buildings:
+            return ([], 0, 0)
+
+        if len(buildings) > const.MAX_STOPS:
+            return None
+
+        for building in buildings:
+            if building not in self.buildings:
+                return None
+
+        result = routing.planned_route(buildings)
+
+        if result is None:
+            return None
+
+        path, distance, cost = result
+
+        return path, distance, round(cost, 2)
+         
+
+    def validate_allocation(self, allocation):
+
+        required = {}
+
+        for resource in const.RESOURCES:
+            required[resource] = 0
+
+        for building_name, resources in allocation.items():
+
+            if building_name not in self.buildings:
+                return False
+
+            if not resources:
+                return False
+
+            for resource, amount in resources.items():
+
+                if resource not in self.inventory:
+                    return False
+
+                if type(amount) is not int or amount <= 0:
+                    return False
+
+                required[resource] += amount
+
+            for resource in required:
+
+                if required[resource] > self.inventory[resource]:
+                    return False
+
+            return True
+    
     def buy_upgrades(self, building_name, cost):
 
         building = self.buildings[building_name]
@@ -115,17 +213,73 @@ class GameState:
                     self.rng
                 )
 
+                self.total_demand += amount
+
                 unmet += building.apply_demand(
                     resource,
                     amount
                 )
 
+        self.total_unmet += unmet
+
         return unmet
+
+    def campus_score(self):
+
+        if self.total_demand == 0:
+            return None
+
+        score = (
+            (1 - self.total_unmet / self.total_demand) * 100
+        )
+
+        return score
     
     def advanceRound(self, allocation): # Advance the game to the next round
-        pass
+
+        if self.round > const.MAX_ROUNDS:
+            return False
+
+        if not self.validate_allocation(allocation):
+            return False
+
+        buildings = list(allocation.keys())
+
+        route = self.calculate_route(buildings)
+
+        if route is None:
+            return False
+
+        path, distance, cost = route
+
+        if self.budget < cost:
+            return False
+
+        self.budget = round(self.budget - cost, 2)
+
+        for building_name, resources in allocation.items():
+
+            for resource, amount in resources.items():
+
+                self.allocate_resources(
+                    building_name, resource, amount
+                )
+        self.random_events()
+
+        self.round += 1
+
+        if self.round <= const.MAX_ROUNDS:
+
+            self.budget += const.PAYCHECK
+
+            self.start_round()
+
+        return True
+        
     def game_over(self):
-        pass
+
+        return self.round > const.MAX_ROUNDS
+    
     # The idea is that you'll input a number (has to be lower than the limit 200 in advisor.py)
     # and the advisor will tell you what running simulated annealing that many times will cost you.
     # You can then confirm if you want to do that, and if you do, it'll advance the game to the next round.
@@ -145,17 +299,35 @@ class GameState:
 
 if __name__ == "__main__":
 
+    print("\nTesting Complete Round")
+
     game = GameState(seed=100)
 
-    print("\nTesting Building Upgrades")
+    game.buy_resources("trash_bags", 10)
+    game.buy_resources("lightbulbs", 5)
 
-    print("Starting Level:", game.buildings["ARC"].level)
-    print("Starting Budget:", game.budget)
-    print("Starting Predictions:", game.predictions["ARC"])
+    allocation = {
+        "FieldHouse": {
+            "trash_bags": 5,
+            "lightbulbs": 3
+        },
+        "Track": {
+            "trash_bags": 2
+        }
+    }
 
-    upgraded = game.buy_upgrades("ARC", 100)
+    print("\nBefore Round")
+    print("Round:", game.round)
+    print("Budget:", game.budget)
+    print("Inventory:", game.inventory)
 
-    print("Upgrade Successful:", upgraded)
-    print("Updated Level:", game.buildings["ARC"].level)
-    print("Updated Budget:", game.budget)
-    print("Updated Predictions:", game.predictions["ARC"])
+    success = game.advanceRound(allocation)
+
+    print("\nAfter Round")
+    print("Round Successful:", success)
+    print("Round:", game.round)
+    print("Budget:", game.budget)
+    print("Inventory:", game.inventory)
+    print("Total Demand:", game.total_demand)
+    print("Total Unmet:", game.total_unmet)
+    print(f"Campus Score: {game.campus_score():.2f}%")
