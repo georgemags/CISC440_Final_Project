@@ -10,7 +10,7 @@ PAYCHECK = 120 # The daily income the player gets every round.
 STARTING_POINT = "ARC" # It's the closest thing to the PHP building; basically the home base for managing utilities.
 
 LIMIT = 200 # Maximum number of iterations for simulated annealing; can be adjusted.
-
+ADVISOR_FEE = 25 # Game assumption: cost to consult the simulated annealing advisor
 # Level 5 is LEED Certified level, Level 10 is LEED Silver, Level 15 is LEED Gold, Level 20 is LEED Platinum.
 LEVELS = 20
 
