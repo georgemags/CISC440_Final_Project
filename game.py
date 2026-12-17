@@ -302,11 +302,20 @@ class GameState:
     
     # Function for the UI display for the user
     def displayState(self):
-        for name, building in self.buildings.items():
-            print(f"Building: {name}, Points: {building.points}, Level: {building.level}")
+        print("\n" + "-" * 60)
+        print("Building information".center(60))
+        print("-" * 60)
 
-            for r in building.stock:
-                print(f"Resource: {r}, Stock: {building.stock[r]}")
+        for name, building in self.buildings.items():
+
+            print(f"\n{name:<25} | Level: {building.level}")
+            print("-" * 60)
+
+            for resource, amount in building.stock.items():
+
+                resource_name = resource.replace("_", " ").title()
+
+                print(f"    {resource_name:<25} | Stock: {amount}")
 
 
 ## testing 
