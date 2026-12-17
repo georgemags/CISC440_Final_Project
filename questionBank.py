@@ -147,7 +147,7 @@ QUESTIONS = [
 
 class QuestionBank:
     def __init__(self):
-        self.questions = QUESTIONS
+        self.questions = QUESTIONS[:10]
         self.answered = set() # IDs of questions already answered.
         self.topics = []
         for q in self.questions:
@@ -160,7 +160,13 @@ class QuestionBank:
     # might never otherwise encounter the questions at all depending on the seed; give the chance to answer one question per
     # round until they run out of questions.    
     def next_question(self):
-        pass 
+        for question in self.questions:
+
+            if question["id"] not in self.answered:
+
+                return question
+        
+        return None
     
     # Is what the user typed in to answer the question correct? Did they even type IN an answer at all? Reward them only if they answered correctly.
     def check(self, question_id, choice):
