@@ -875,7 +875,68 @@ def advisor_allocation(game, allocation):
 
 
 def simulator():
-    print("\nStarting Simulation...")
+
+    while True:
+
+        print("\n" + "=" * 60)
+        print("MONTE CARLO SIMULATION".center(60))
+        print("=" * 60)
+
+        print("Compare two resource allocation strategies:")
+        print()
+        print("Equal Allocation")
+        print("Distributes resources evenly across buildings.")
+        print()
+        print("AI Allocation")
+        print("Uses Bayesian predictions and simulated annealing.")
+
+        print("-" * 60)
+
+        print("[1] Quick Simulation (10 games per strategy)")
+        print("[2] Full Simulation (200 games per strategy)")
+        print("[0] Return to Main Menu")
+
+        choice = input("\nEnter your choice: ").strip()
+
+        if choice == "1":
+            num_runs = 10
+
+        elif choice == "2":
+            num_runs = 200
+
+        elif choice == "0":
+            return
+
+        else:
+            print("Invalid selection.")
+            continue
+
+        print("\n" + "=" * 60)
+        print("RUNNING SIMULATIONS".center(60))
+        print("=" * 60)
+
+        print(f"Games per strategy: {num_runs}")
+        print(f"Total games: {num_runs * 2}")
+        print(f"Random seeds: 1 - {num_runs}")
+        print("\nPlease wait...\n")
+
+        equal_results, ai_results = simulation.run_simulations(
+            num_runs
+        )
+
+        simulation.display_results(
+            equal_results,
+            ai_results
+        )
+
+        if num_runs == 200:
+
+            simulation.save_results(
+                equal_results,
+                ai_results
+            )
+
+        input("\nPress Enter to continue...")
 
 def main():
 
