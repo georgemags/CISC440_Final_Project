@@ -277,9 +277,7 @@ def allocation_menu(game, allocation):
 
         print("[1] Add Resouces")
         print("[2] View Delivery Plan")
-        print("[3] remove Resouces")
-        print("[4] remove building")
-        print("[5] Clear Delivery Plan")
+        print("[3] Clear Delivery Plan")
         print("[0] Return")
         choice = input("\nEnter your choice: ").strip()
 
@@ -290,12 +288,6 @@ def allocation_menu(game, allocation):
             view_allocation(game, allocation)
 
         elif choice == "3":
-            print("Remove Resources")
-
-        elif choice == "4":
-            print("Remove Building")
-
-        elif choice == "5":
 
             confirm = input(
                 "Clear delivery plan? Y/N: "
