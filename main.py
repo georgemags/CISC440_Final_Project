@@ -806,6 +806,68 @@ def advisor_allocation(game, allocation):
     for building in selected:
         print(f"- {building}")
 
+    print("-" * 60)
+    print(f"Advisor Fee: ${const.ADVISOR_FEE:.2f}")
+    print(f"Available Budget: ${game.budget:.2f}")
+
+    if allocation: 
+        print("An accepted recommendation replaces your current plan")
+
+    confirm = input(
+        "\nRequest AI recommnedation? Y/N: "
+    ).strip().lower()
+
+    if confirm != "y":
+        print("Advisor cancelled")
+        return
+
+    print("\nRunning simulated annealing...")
+
+    original_budget = game.budget
+
+    recommendation = game.askAdvisor(selected)
+
+    if not recommendation:
+        game.budget = original_budget
+        print("No delivery recommendation available")
+        return
+
+    if not game.validate_allocation(recommendation):
+        game.budget = original_budget
+        print("Delivery unavailable. Advisor fee refunded")
+        return
+
+    route = game.calculate_route(list(recommendation.keys()))
+
+    if route is None or route[2] > game.budget:
+        game.budget = original_budget
+        print("Delivery unavailable. Advisor fee refunded")
+        return
+
+    print("\n" + "=" * 60)
+    print("AI recommended allocation".center(60))
+    print("=" * 60)
+
+    view_allocation(game, recommendation)
+
+    print(f"\nRemaining Budget: ${game.budget:.2f}")
+
+    accept = input(
+        "\nUser this delivery plan? Y/N: "
+    ).strip().lower()
+
+    if accept == "y":
+        allocation.clear()
+        allocation.update(recommendation)
+
+        print("\nAI delivery plan accepted")
+        print("Advance round to execute deliveries")
+
+    else:
+        print("\nRecommendation declines")
+        print("Previous delivery plan retained")
+
+
 
 def simulator():
     print("\nStarting Simulation...")
