@@ -265,7 +265,7 @@ def allocation_menu(game, allocation):
         print("=" * 60)
 
         print(f"Available Budget: ${game.budget:.2f}")
-        print(f"Delivery Stops: {len(allocation)/{const.MAX_STOPS}}")
+        print(f"Delivery Stops: {len(allocation)}/{const.MAX_STOPS}")
 
         print("-" * 60)
 
