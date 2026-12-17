@@ -16,7 +16,7 @@ class TestAdvisor(unittest.TestCase):
 
     # Test 1: the building closest to running out should get the supplies.
     def test_needy_building_gets_supplies(self):
-        random.seed(1)  # search1's simulated_annealing uses Python's global random
+        random.seed(1)  # search1's simulated_annealing uses Python random
         game = GameState(seed=1)
         for r in const.RESOURCES:
             game.buy_resources(r, 5)
@@ -48,11 +48,11 @@ class TestAdvisor(unittest.TestCase):
                 if best_value is None or v > best_value:
                     best_value, best_state = v, state
 
-        sa_state = simulated_annealing(problem, exp_schedule(k=5, lam=0.03, limit=const.LIMIT))
+        simulated_annealing_state = simulated_annealing(problem, exp_schedule(k=5, lam=0.03, limit=const.LIMIT))
 
-        self.assertEqual(best_state, ((4, 0, 0, 0), (0, 0, 0, 0)))   # by hand: (6-4)^2 + 2^2 = 8
+        self.assertEqual(best_state, ((4, 0, 0, 0), (0, 0, 0, 0)))   
         self.assertEqual(best_value, -8)
-        self.assertEqual(problem.value(sa_state), best_value)
+        self.assertEqual(problem.value(simulated_annealing_state), best_value)
 
 
 if __name__ == "__main__":
