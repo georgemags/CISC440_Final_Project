@@ -1,5 +1,6 @@
 from game import GameState
 import constants as const
+import demandPrediction as dp
 
 def main_menu():
 
@@ -142,7 +143,7 @@ def gamePlay():
             allocation_menu(game, allocation)
 
         elif choice == "3":
-            print("Upgrade Building")
+            upgrade_menu(game)
 
         elif choice == "4":
             game.displayState()
@@ -373,6 +374,130 @@ def allocation_menu(game, allocation):
         if cost > game.budget:
             print("Warning: insufficient transportation budget")
     
+def upgrade_menu(game):
+
+    print("\n" + "=" * 60)
+    print("Upgrade Building".center(60))
+    print("=" * 60)
+
+    print(f"\nAvailable Budget: ${game.budget:.2f}")
+    print(f"Upgrade Cost: ${const.UPGRADE_COST:.2f}")
+    print(f"Maximum Level: {const.LEVELS}")
+
+    buildings = list(game.buildings.keys())
+
+    print(f"\n{'Building':<30} {'Level':<12} {'Efficiency'}")
+    print("-" * 60)
+
+    for i, building_name in enumerate(buildings, start=1):
+        building = game.buildings[building_name]
+
+        if building.level >= const.EFFICIENCY_THRESHOLD:
+            efficiency = "High"
+        else:
+            efficiency = "Low"
+
+        print(f"[{i}] {building_name:<26}"
+              f"{building.level:<12} {efficiency}")
+
+    print("\n[0] Return")
+
+    choice = input("\nSelect a building to upgrade: ").strip()
+
+    if choice == "0":
+        return
+
+    if not choice.isdecimal():
+        print("Invalid selection")
+        return
+
+    choice = int(choice)
+
+    building_name = buildings[choice - 1]
+
+    biulding = game.buildings[building_name]
+
+    # check if upgrade is possible
+    if building.level >= const.LEVELS:
+
+        print("\nThis building is already at mazimum level")
+        return
+
+    if game.budget <const.UPGRADE_COST:
+
+        print("\nInsufficient funds to upgrade this building")
+        return
+
+    #upgrade preview
+
+    print("\n" + "-" *60)
+    print("Upgrade Preview".center(60))
+    print("-" * 60)
+
+    print(f"Selected Building: {building_name}")
+    print(f"Current Level: {building.level}")
+    print(F"New Level: {building.level +1}")
+    print(f"Upgrade Cost: ${const.UPGRADE_COST:.2f}")
+
+    remaining_budget = game.budget - const.UPGRADE_COST
+
+    print(f"Remaining Budget: ${remaining_budget:.2f}")
+
+    # Including the Bayesian network
+    current_probability = dp.predict_high_demand(
+        building.level,
+        game.campus_event
+    )
+
+    upgrade_probability = dp.predict_high_demand(
+        building.level + 1,
+        game.campus_event
+    )
+
+    print("\nBayesian Demand Forcast")
+
+    print(f"Current High Demand Risk:"
+            f"{current_probability:.1f}")
+
+    print(f"After Upgrade Risk:"
+            f"{upgrade_probability:.1f}")
+
+    if upgrade_probability < current_probability:
+
+        print("This upgrade unlocks high efficiency!")
+
+    elif building.level < const.EFFICIENCY_THRESHOLD:
+
+        levels_needed = (
+            const.EFFICIENCY_THRESHOLD - (building.level + 1)
+        )
+    else:
+        print("This building already has high efficiency")
+
+    confirm = input("\nConfirm upgrade? Y/N: ").strip().lower()
+
+    if confirm == "y":
+
+        success = game.buy_upgrades(
+            building_name,
+            const.UPGRADE_COST
+        )
+
+        if success:
+
+            print("\nUpgrade successful!")
+            print(f"Building: {building_name}")
+            print(f"New Level: {building.level}")
+            print(f"Remaining Budget: ${game.budget:.2f}")
+
+        else: 
+            print("\nUpgrade failed")
+
+    else:
+
+        print("\nUpgrade cancelled")
+
+
 
 
 def simulator():
