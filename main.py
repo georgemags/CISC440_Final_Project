@@ -88,7 +88,7 @@ def display_game(game):
     if game.campus_event:
         print("Campus Event: YES")
     else: 
-        print("Capus Event: NO")
+        print("Campus Event: NO")
 
     print("=" * 60)
 
