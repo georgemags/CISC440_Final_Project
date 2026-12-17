@@ -33,13 +33,3 @@ class Advisor:
             if resources:                              
                 allocation[name] = resources
         return allocation
-if __name__ == "__main__":
-    from game import GameState
-    game = GameState(seed=1)
-    for r in const.RESOURCES:
-        game.buy_resources(r, 5)
-    advisor = Advisor()
-    plan = advisor.payFor(game, ["ARC", "Library", "OSS"])
-    print("Advice:", plan)
-    print("Budget after fee:", game.budget)
-    print("Advance OK?", game.advanceRound(plan))
