@@ -19,6 +19,11 @@ EFFICIENCY_THRESHOLD = 10
 NORMAL_DEMAND = 2
 HIGH_DEMAND = 6
 
+# Game rules
+MAX_ROUNDS = 10
+UPGRADE_COST = 100
+TARGET_SCORE = 65
+
 # We can thus possibly look at another one of the databases provided if we use LEED levels.
 # Five of our buildings are already LEED certified:
 # ASC is LEED Gold, Frey Hall is LEED Platinum, SCC is LEED Gold, and Tommie North is LEED Silver.

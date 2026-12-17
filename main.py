@@ -1,25 +1,610 @@
-GAME_MODE = None # Undecided gamemode at the start of the program.
-choices = ["yes", "no"]
-print("Hello, aspiring Resource Manager!")
-print("Before we begin, do you wish to play the game yourself?")
-while True:
-    choice = input("Enter 'yes' if you want to play the game yourself or 'no' if you want the program to run in Simulation Mode.").strip().lower()
-    if choice in choices:
-        break
-    print("Please enter 'yes' or 'no'. Try again.")
-    
-if (choice == "yes"):
-    print("Welcome, Resource Manager!")
-    GAME_MODE = True
-else:
-    print("Simulation Mode Entered.")
-    GAME_MODE = False
-    
+from game import GameState
+import constants as const
+import demandPrediction as dp
 
-# The player plays the game; will alter what's in game.py.
+def main_menu():
+
+    print("\n" + "=" * 60)
+    print("UST Campus Resource Manager".center(60))
+    print("=" * 60)
+
+    print("\n[1] Play Game")
+    print("[2] Simulation Mode")
+    print("[3] Instructions")
+    print("[4] Exit")
+
+    print("\n" + "=" * 60)
+
+    choice = input("Enter your choice: ").strip()
+
+    return choice
+
+def instructions():
+
+    print("\n" + "=" * 60)
+    print("How To Play".center(60))
+    print("=" * 60)
+
+    print("\nOBJECTIVE")
+    print("Manage campus resources and maintain sustainability.")
+
+    print(f"\nYou have {const.MAX_ROUNDS} rounds to play.")
+
+    print(f"Reach a final sustainability score of "
+          f"{const.TARGET_SCORE}% or higher to win.")
+
+    print("\nGAME RULES")
+
+    print(f"- Starting budget: ${const.START_BUDGET}")
+    print(f"- Income per new round: ${const.PAYCHECK}")
+    print(f"- Resource cost: ${const.COST_PER_RESOURCE_UNIT} per unit")
+    print(f"- Maximum delivery stops: {const.MAX_STOPS}")
+    print(f"- Building upgrade cost: ${const.UPGRADE_COST}")
+
+    print("\nRESOURCES")
+
+    for resource in const.RESOURCES:
+        print("-", resource.replace("_", " ").title())
+
+    print("\nSTRATEGY")
+
+    print("- Purchase resources using your budget.")
+    print("- Deliver resources to buildings in need.")
+    print("- Upgrade buildings to improve efficiency.")
+    print("- Answer sustainability questions for rewards.")
+    print("- Save enough money for transportation costs.")
+    print("- Use the AI advisor to help allocate resources.")
+
+    print("\nSCORING")
+
+    print("Your score represents the percentage of total")
+    print("campus resource demand successfully satisfied.")
+
+    print("\n" + "=" * 60)
+
+    input("Press Enter to return to the main menu...")
+
+def display_game(game):
+
+    print("\n" + "=" * 60)
+    print("UST Campus Resouce Manager".center(60))
+    print("=" * 60)
+
+    print(f"Round: {game.round}/{const.MAX_ROUNDS}")
+    print(f"Budget: ${game.budget:.2f}")
+
+    score = game.campus_score()
+
+    if score is None:
+        print("Sustainability Score: N/A")
+    else:
+        print(f"Sustainability Score; {score:.2f}%")
+
+    print(f"Target Score: {const.TARGET_SCORE}")
+
+    if game.campus_event:
+        print("Campus Event: YES")
+    else: 
+        print("Capus Event: NO")
+
+    print("=" * 60)
+
+    print("\nResource Inventory")
+    print("-" * 60)
+
+    for resource, amount in game.inventory.items():
+
+        name = resource.replace("_", " ").title()
+
+        print(f"{name:<30}{amount}")
+
+    print("\n" + "=" * 60)
+
+def action_menu():
+
+    print("Player Actions")
+    print("-" * 60)
+
+    print("[1] Purchase Resources")
+    print("[2] Allocate Resources")
+    print("[3] Upgrade Building")
+    print("[4] View Building Statistics")
+    print("[5] Ask AI Advisor")
+    print("[6] Sustainability Question")
+    print("[7] Advance Round")
+    print("[8] Restart Game")
+    print("[9] Return to Main Menu")
+
+    print("=" * 60)
+
+    choice = input("Enter your action: ").strip()
+
+    return choice
+
+
+
 def gamePlay():
-    pass
 
-# Simulation mode; alters settings for the game.
+    game = GameState()
+
+    allocation = {}
+
+    while not game.game_over():
+
+        display_game(game)
+
+        choice = action_menu()
+
+        if choice == "1":
+            purchase_menu(game)
+
+        elif choice == "2":
+            allocation_menu(game, allocation)
+
+        elif choice == "3":
+            upgrade_menu(game)
+
+        elif choice == "4":
+            game.displayState()
+
+        elif choice == "5":
+            print("AI Advisor")
+
+        elif choice == "6":
+            trivia_menu(game)
+
+        elif choice == "7":
+            success = game.advanceRound(allocation)
+
+            if success:
+                allocation.clear()
+                print("\nRound completed successfully")
+
+            else:
+                print("\nUable to complete round")
+                print("Check your inventory and transportation budget")
+
+
+        elif choice == "8":
+            game = GameState()
+            allocation.clear()
+
+            print("\nGame restarted!")
+
+        elif choice == "9":
+            return
+
+        else:
+            print("\nInvalid action. Please enter 1-9.")
+
+        input("\nPress Enter to continue...")
+
+    print("\n" + "=" * 60)
+    print("GAME OVER".center(60))
+    print("=" * 60)
+
+    print(f"Final Score: {game.campus_score():.2f}%")
+
+    if game.has_won():
+        print("Congratulations! You Win!")
+    else:
+        print("You Lose! Try again.")
+
+    input("\nPress Enter to return to the main menu...")
+
+def purchase_menu(game):
+
+    print("\n" + "=" * 60)
+    print("Purchase Resouces".center(60))
+
+    print("=" * 60)
+
+    print(f"\nAvailable Budget: ${game.budget:.2f}")
+    print(f"Cost per Unit: ${const.COST_PER_RESOURCE_UNIT:.2f}")
+
+    print()
+
+    for i, resource in enumerate(const.RESOURCES, start=1):
+
+        name = resource.replace("_", " ").title()
+
+        print(f"[{i}] {name}")
+
+    print(f"[{len(const.RESOURCES) + 1}] Return")
+
+    choice = input("\nSelect a resource: ").strip()
+
+    if choice == str(len(const.RESOURCES) + 1):
+        return
+
+    if not choice.isdecimal():
+        print("invalid selection")
+        return
+
+    choice = int(choice)
+
+    if choice < 1 or choice > len(const.RESOURCES):
+        print("Invalid resource selection.")
+        return
+
+    resource = const.RESOURCES[choice - 1]
+
+    quantity = input("Enter quantity: ").strip()
+
+    if not quantity.isdecimal() or int(quantity) <= 0:
+        print("Invalid quantity.")
+        return
+
+    quantity = int(quantity)
+
+    cost = quantity * const.COST_PER_RESOURCE_UNIT
+
+    print(f"Total Cost: ${cost:.2f}")
+
+    confirm = input("Confirm purchase? Y/N: ").strip().lower()
+
+    if confirm == "y":
+
+        if game.buy_resources(resource, quantity):
+
+            print("\nPurchase successful")
+            print(f"Remaining budget: ${game.budget:.2f}")
+
+        else:
+            print("\nPurchase failed. Not enough funds")
+
+
+    else:
+        print("\nPuchase cancelled")
+
+def allocation_menu(game, allocation):
+    
+    print("\n" + "=" * 60)
+    print("Allocate Resources".center(60))
+    print("=" * 60)
+
+    buildings = list(game.buildings.keys())
+
+    for i, building in enumerate(buildings, start=1):
+
+        print(f"[{i}] {building}")
+
+    print("[0] Return")
+
+    choice = input ("\nSelect a building: ").strip()
+
+    if choice == "0":
+        return
+
+    if not choice.isdecimal():
+        print("Invalid Selection")
+        return
+
+    choice = int(choice)
+
+    if choice < 1 or choice > len(buildings):
+        print("Invalid building")
+        return
+
+    building_name = buildings[choice - 1]
+
+    print(f"\nSelect Building: {building_name}")
+
+    print(f"\n{'Resource':<25} {'Available':<15} {'Building Stock'}")
+    print("-" * 60)
+
+    for i, resource in enumerate(const.RESOURCES, start=1):
+
+        name = resource.replace("_", " ").title()
+
+        player_stock = game.inventory[resource]
+
+        building_stock = game.buildings[building_name].stock[resource]
+
+        print(f"[{i}] {name:<21} {player_stock:<15} {building_stock}")
+
+    choice = input("\nSelect a Resource: ").strip()
+
+    if not choice.isdecimal():
+        print("Invalid Selection")
+        return
+
+    choice = int(choice)
+
+    if choice < 1 or choice > len(const.RESOURCES):
+        print("Invalid resource")
+        return
+    
+
+    resource = const.RESOURCES[choice - 1]
+
+    quantity = input("Enter quantity: ").strip()
+
+    if not quantity.isdecimal() or int(quantity) <= 0:
+        print("Invalid quantity")
+        return
+
+    quantity = int(quantity)
+
+    already_allocated = 0
+
+    for resources in allocation.values():
+        already_allocated += resources.get(resource, 0)
+
+    available = game.inventory[resource] - already_allocated
+
+    if quantity > available:
+        print("Insufficient available inventory")
+        print(f"Remaining available: {available}")
+
+        return
+
+    if building_name not in allocation:
+
+        if len(allocation) >= const.MAX_STOPS:
+
+            print("Maximum delivery stops reached")
+            return
+        allocation[building_name] = {}
+
+    current_amount = allocation[building_name].get(resource, 0)
+
+    allocation[building_name][resource] = (
+        current_amount + quantity
+    )
+
+    print("\nAllocation added successsfully")
+
+    print(f"Building: {building_name}")
+    print(f"Resource: {resource}")
+    print(f"Quantity added: {quantity}")
+
+    print("\nCurrent Delivery Plan")
+    print("=" * 60)
+
+    for building, resource in allocation.items():
+
+        print(f"\n{building}")
+
+        for item, amount in resource.items():
+
+            name = item.replace("_", " ").title()
+
+            print(f"  {name}: {amount}")
+
+    route = game.calculate_route(list(allocation.keys()))
+
+    if route is not None:
+
+        path, distance, cost = route
+
+        print("\nA* Delivery Route")
+        print("-" * 60)
+
+        print(" -> ".join(path))
+        print(f"Distance: {distance:.2f} meters")
+        print(f"Transportation Cost: ${cost:.2f}")
+
+        if cost > game.budget:
+            print("Warning: insufficient transportation budget")
+    
+def upgrade_menu(game):
+
+    print("\n" + "=" * 60)
+    print("Upgrade Building".center(60))
+    print("=" * 60)
+
+    print(f"\nAvailable Budget: ${game.budget:.2f}")
+    print(f"Upgrade Cost: ${const.UPGRADE_COST:.2f}")
+    print(f"Maximum Level: {const.LEVELS}")
+
+    buildings = list(game.buildings.keys())
+
+    print(f"\n{'Building':<30} {'Level':<12} {'Efficiency'}")
+    print("-" * 60)
+
+    for i, building_name in enumerate(buildings, start=1):
+        building = game.buildings[building_name]
+
+        if building.level >= const.EFFICIENCY_THRESHOLD:
+            efficiency = "High"
+        else:
+            efficiency = "Low"
+
+        print(f"[{i}] {building_name:<26}"
+              f"{building.level:<12} {efficiency}")
+
+    print("\n[0] Return")
+
+    choice = input("\nSelect a building to upgrade: ").strip()
+
+    if choice == "0":
+        return
+
+    if not choice.isdecimal():
+        print("Invalid selection")
+        return
+
+    choice = int(choice)
+
+    building_name = buildings[choice - 1]
+
+    biulding = game.buildings[building_name]
+
+    # check if upgrade is possible
+    if building.level >= const.LEVELS:
+
+        print("\nThis building is already at mazimum level")
+        return
+
+    if game.budget <const.UPGRADE_COST:
+
+        print("\nInsufficient funds to upgrade this building")
+        return
+
+    #upgrade preview
+
+    print("\n" + "-" *60)
+    print("Upgrade Preview".center(60))
+    print("-" * 60)
+
+    print(f"Selected Building: {building_name}")
+    print(f"Current Level: {building.level}")
+    print(F"New Level: {building.level +1}")
+    print(f"Upgrade Cost: ${const.UPGRADE_COST:.2f}")
+
+    remaining_budget = game.budget - const.UPGRADE_COST
+
+    print(f"Remaining Budget: ${remaining_budget:.2f}")
+
+    # Including the Bayesian network
+    current_probability = dp.predict_high_demand(
+        building.level,
+        game.campus_event
+    )
+
+    upgrade_probability = dp.predict_high_demand(
+        building.level + 1,
+        game.campus_event
+    )
+
+    print("\nBayesian Demand Forcast")
+
+    print(f"Current High Demand Risk:"
+            f"{current_probability:.1f}")
+
+    print(f"After Upgrade Risk:"
+            f"{upgrade_probability:.1f}")
+
+    if upgrade_probability < current_probability:
+
+        print("This upgrade unlocks high efficiency!")
+
+    elif building.level < const.EFFICIENCY_THRESHOLD:
+
+        levels_needed = (
+            const.EFFICIENCY_THRESHOLD - (building.level + 1)
+        )
+    else:
+        print("This building already has high efficiency")
+
+    confirm = input("\nConfirm upgrade? Y/N: ").strip().lower()
+
+    if confirm == "y":
+
+        success = game.buy_upgrades(
+            building_name,
+            const.UPGRADE_COST
+        )
+
+        if success:
+
+            print("\nUpgrade successful!")
+            print(f"Building: {building_name}")
+            print(f"New Level: {building.level}")
+            print(f"Remaining Budget: ${game.budget:.2f}")
+
+        else: 
+            print("\nUpgrade failed")
+
+    else:
+
+        print("\nUpgrade cancelled")
+
+def trivia_menu(game):
+
+    print("\n" + "=" * 60)
+    print("Sustainability Question".center(60))
+    print("=" * 60)
+
+    if game.question_answered:
+
+        print("You have already answered a question this round")
+        return
+    
+    question = game.question_bank.next_question()
+
+    if question is None:
+
+        print("\nYou have campleted all sustainibility questions!")
+        return
+
+    print(f"\nTopic: {question['topic']}")
+
+    print("\n" + question["header"])
+
+    print("\n" + question["options"])
+
+    print("[0] Return")
+
+    choice = input("\nEnter your answer: ").strip().lower()
+
+    if choice == "0":
+        return
+
+    valid_choices = []
+
+    for option in question["choices"]:
+        valid_choices.append(option.lower())
+
+    if choice.lower() not in valid_choices:
+
+        print("\nInvalid answer. Please try again")
+        return
+
+    correct, reward = game.question_bank.check(
+        question["id"], choice
+    )
+
+    game.question_answered = True
+
+    if correct:
+
+        print("\nCORRECT!")
+
+        resource, amount = reward
+
+        game.inventory[resource] += amount
+        
+        name = resource.replace("_", " ").title()
+
+        print(f"Reward: + {amount}  {name}")
+    
+    else:
+        print("\nINCORRECT!")
+
+    correct_answer = question["choices"][question["answer"]]
+
+    print(f"\nCorrect Answer: {correct_answer}")
+
+    print("\nFeedback:")
+    print(question["feedback"])
+
+
+
 def simulator():
-    pass
+    print("\nStarting Simulation...")
+
+def main():
+
+    while True:
+
+        choice = main_menu()
+
+        if choice == "1":
+            gamePlay()
+
+        elif choice == "2":
+            simulator()
+
+        elif choice == "3":
+            instructions()
+
+        elif choice == "4":
+            print("\nThank for playing! ")
+
+        else: 
+            print("\nInvalid choice. Please enter 1-4")
+
+if __name__ == "__main__":
+    main()
