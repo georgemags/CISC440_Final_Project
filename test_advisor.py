@@ -7,141 +7,53 @@ from annealingProblem import AllocationProblem
 from game import GameState
 from search1 import exp_schedule, simulated_annealing
 
+def only_trash(amount):
+    """A per-resource dict with `amount` trash bags and 0 of everything else."""
+    return {r: (amount if r == "trash_bags" else 0) for r in const.RESOURCES}
+
 
 class TestAdvisor(unittest.TestCase):
 
-    def setUp(self):
+    # Test 1: the building closest to running out should get the supplies.
+    def test_needy_building_gets_supplies(self):
+        random.seed(1)  # search1's simulated_annealing uses Python random
+        game = GameState(seed=1)
+        for r in const.RESOURCES:
+            game.buy_resources(r, 5)
+        game.buildings["Library"].stock = {r: 5 for r in const.RESOURCES}  # nearly empty
 
-        random.seed(100)
+        plan = Advisor().payFor(game, ["ARC", "Library", "OSS"])
 
-        self.game = GameState(seed=100)
+        for r in const.RESOURCES:
+            self.assertEqual(plan["Library"][r], 5)
+        self.assertNotIn("ARC", plan)
+        self.assertNotIn("OSS", plan)
+        self.assertTrue(game.advanceRound(plan))
 
-        self.advisor = Advisor()
+    # Test 2: on a case small enough to check every option, SA finds the best one.
+    def test_small_case_matches_brute_force(self):
+        random.seed(2)
+        buildings = ["A", "B"]
+        inventory = only_trash(4)                            # 4 trash bags to hand out
+        demand = {"A": only_trash(6), "B": only_trash(2)}    # A needs 6, B needs 2
+        stock = {"A": only_trash(0), "B": only_trash(0)}     # both start empty
+        problem = AllocationProblem(buildings, [1, 1], inventory, demand, stock, 1)
 
-        self.buildings = ["OSS", "OEC", "Library"]
+        # Brute force: try every way to split 4 trash bags between A and B.
+        best_value, best_state = None, None
+        for a in range(5):
+            for b in range(5 - a):
+                state = ((a, 0, 0, 0), (b, 0, 0, 0))
+                v = problem.value(state)
+                if best_value is None or v > best_value:
+                    best_value, best_state = v, state
 
-        for resource in const.RESOURCES:
+        simulated_annealing_state = simulated_annealing(problem, exp_schedule(k=5, lam=0.03, limit=const.LIMIT))
 
-            self.game.buy_resources(resource, 20)
-
-    def test_valid_allocation(self):
-
-        allocation = self.advisor.payFor(
-            self.game,
-            self.buildings
-        )
-
-        self.assertIsNotNone(allocation)
-
-        self.assertTrue(
-            self.game.validate_allocation(allocation)
-        )
-
-        for building in allocation:
-
-            self.assertIn(building, self.buildings)
-
-        for resource in const.RESOURCES:
-
-            total = sum(
-                resources.get(resource, 0)
-                for resources in allocation.values()
-            )
-
-            self.assertLessEqual(
-                total,
-                self.game.inventory[resource]
-            )
-
-def test_insufficient_budget(self):
-
-        self.game.budget = 0
-
-        allocation = self.advisor.payFor(
-            self.game,
-            self.buildings
-        )
-
-        self.assertIsNone(allocation)
-
-        self.assertEqual(self.game.budget, 0)
-        
-def test_annealing_improves_allocation(self):
-
-    levels = [
-        self.game.buildings[name].level
-        for name in self.buildings
-    ]
-
-    stock = {
-        name: {
-            resource: 0
-            for resource in const.RESOURCES
-        }
-        for name in self.buildings
-    }
-
-    problem = AllocationProblem(
-        self.buildings,
-        levels,
-        dict(self.game.inventory),
-        self.game.predictions,
-        stock,
-        5
-    )
-
-    initial_value = problem.value(problem.initial)
-
-    result = simulated_annealing(
-        problem,
-        exp_schedule(k=5, lam=0.03, limit=const.LIMIT)
-    )
-
-    final_value = problem.value(result)
-
-    print("\nInitial Value:", initial_value)
-    print("Final Value:", final_value)
-
-    self.assertGreater(final_value, initial_value)
-
-def test_annealing_improves_allocation(self):
-
-    levels = [
-        self.game.buildings[name].level
-        for name in self.buildings
-    ]
-
-    stock = {
-        name: {
-            resource: 0
-            for resource in const.RESOURCES
-        }
-        for name in self.buildings
-    }
-
-    problem = AllocationProblem(
-        self.buildings,
-        levels,
-        dict(self.game.inventory),
-        self.game.predictions,
-        stock,
-        5
-    )
-
-    initial_value = problem.value(problem.initial)
-
-    result = simulated_annealing(
-        problem,
-        exp_schedule(k=5, lam=0.03, limit=const.LIMIT)
-    )
-
-    final_value = problem.value(result)
-
-    print("\nInitial Value:", initial_value)
-    print("Final Value:", final_value)
-
-    self.assertGreater(final_value, initial_value)
+        self.assertEqual(best_state, ((4, 0, 0, 0), (0, 0, 0, 0)))   
+        self.assertEqual(best_value, -8)
+        self.assertEqual(problem.value(simulated_annealing_state), best_value)
 
 
 if __name__ == "__main__":
-    unittest.main(verbosity=2)
+    unittest.main()

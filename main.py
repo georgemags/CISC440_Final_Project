@@ -1,7 +1,7 @@
 from game import GameState
 import constants as const
 import demandPrediction as dp
-import simulation
+import learning 
 
 def main_menu():
 
@@ -12,7 +12,8 @@ def main_menu():
     print("\n[1] Play Game")
     print("[2] Simulation Mode")
     print("[3] Instructions")
-    print("[4] Exit")
+    print("[4] Learning Mode")
+    print("[5] Exit")
 
     print("\n" + "=" * 60)
 
@@ -127,6 +128,7 @@ def action_menu():
 def gamePlay():
 
     game = GameState()
+    
 
     allocation = {}
 
@@ -173,7 +175,7 @@ def gamePlay():
             print("\nGame restarted!")
 
         elif choice == "9":
-            return
+            return game
 
         else:
             print("\nInvalid action. Please enter 1-9.")
@@ -192,6 +194,8 @@ def gamePlay():
         print("You Lose! Try again.")
 
     input("\nPress Enter to return to the main menu...")
+    return game
+
 
 def purchase_menu(game):
 
@@ -950,10 +954,14 @@ def main():
             instructions()
 
         elif choice == "4":
+            learning.run_learning_mode(gamePlay) 
+
+        elif choice == "5":
             print("\nThank for playing! ")
+            break 
 
         else: 
-            print("\nInvalid choice. Please enter 1-4")
+            print("\nInvalid choice. Please enter 1-5")
 
 if __name__ == "__main__":
     main()
