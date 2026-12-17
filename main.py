@@ -2,6 +2,7 @@ from game import GameState
 import constants as const
 import demandPrediction as dp
 import learning 
+import simulation
 
 def main_menu():
 
