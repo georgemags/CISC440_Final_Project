@@ -15,7 +15,7 @@ ADVISOR_FEE = 25 # Game assumption: cost to consult the simulated annealing advi
 LEVELS = 20
 
 # Bayesian Network 
-EFFICIENCY_THRESHOLD = 10
+EFFICIENCY_THRESHOLD = 3
 NORMAL_DEMAND = 2
 HIGH_DEMAND = 6
 
