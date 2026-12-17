@@ -4,6 +4,7 @@ import random
 import annealingProblem as ap
 import routing
 import demandPrediction as dp
+from questionBank import QuestionBank
 
 
 class Building:
@@ -13,6 +14,7 @@ class Building:
         for r in const.RESOURCES:
             self.stock[r] = 25 # Start off with 25 units of each resource in stock.
         self.level = level
+
 
     # Based on the random demand level thingy.
     def apply_demand(self, resource, amount):
@@ -68,6 +70,9 @@ class GameState:
         self.total_demand = 0
         self.total_unmet = 0
 
+        self.question_bank = QuestionBank()
+        self.question_answered = False
+
         for r in const.RESOURCES:
             self.inventory[r] = 0
         self.buildings = {}
@@ -76,6 +81,8 @@ class GameState:
         self.start_round()
 
     def start_round(self):
+        self.question_answered = False
+        
         self.campus_event = dp.generate_campus_event(self.rng)
 
         self.predictions = dp.predict_all_buildings(

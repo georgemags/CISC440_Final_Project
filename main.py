@@ -100,7 +100,6 @@ def display_game(game):
 
     print("\n" + "=" * 60)
 
-
 def action_menu():
 
     print("Player Actions")
@@ -152,7 +151,7 @@ def gamePlay():
             print("AI Advisor")
 
         elif choice == "6":
-            print("Sustainability Question")
+            trivia_menu(game)
 
         elif choice == "7":
             game.advanceRound({})
@@ -497,6 +496,74 @@ def upgrade_menu(game):
 
         print("\nUpgrade cancelled")
 
+def trivia_menu(game):
+
+    print("\n" + "=" * 60)
+    print("Sustainability Question".center(60))
+    print("=" * 60)
+
+    if game.question_answered:
+
+        print("You have already answered a question this round")
+        return
+    
+    question = game.question_bank.next_question()
+
+    if question is None:
+
+        print("\nYou have campleted all sustainibility questions!")
+        return
+
+    print(f"\nTopic: {question['topic']}")
+
+    print("\n" + question["header"])
+
+    print("\n" + question["options"])
+
+    print("[0] Return")
+
+    choice = input("\nEnter your answer: ").strip().lower()
+
+    if choice == "0":
+        return
+
+    valid_choices = []
+
+    for option in question["choices"]:
+        valid_choices.append(option.lower())
+
+    if choice.lower() not in valid_choices:
+
+        print("\nInvalid answer. Please try again")
+        return
+
+    correct, reward = game.question_bank.check(
+        question["id"], choice
+    )
+
+    game.question_answered = True
+
+    if correct:
+
+        print("\nCORRECT!")
+
+        resource, amount = reward
+
+        game.inventory[resource] += amount
+        
+        name = resource.replace("_", " ").title()
+
+        print(f"Reward: + {amount}  {name}")
+    
+    else:
+        print("\nINCORRECT!")
+
+    correct_answer = question["choices"][question["answer"]]
+
+    print(f"\nCorrect Answer: {correct_answer}")
+
+    print("\nFeedback:")
+    print(question["feedback"])
 
 
 
