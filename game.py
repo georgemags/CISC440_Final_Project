@@ -5,6 +5,7 @@ import annealingProblem as ap
 import routing
 import demandPrediction as dp
 from questionBank import QuestionBank
+from advisor import Advisor
 
 
 class Building:
@@ -72,6 +73,8 @@ class GameState:
 
         self.question_bank = QuestionBank()
         self.question_answered = False
+
+        self.advisor = Advisor()
 
         for r in const.RESOURCES:
             self.inventory[r] = 0
@@ -297,8 +300,28 @@ class GameState:
     # The idea is that you'll input a number (has to be lower than the limit 200 in advisor.py)
     # and the advisor will tell you what running simulated annealing that many times will cost you.
     # You can then confirm if you want to do that, and if you do, it'll advance the game to the next round.
-    def askAdvisor(self):
-        pass
+    def askAdvisor(self, chosen_buildings):
+
+        if not chosen_buildings:
+            return None
+
+        if len(chosen_buildings) > const.MAX_STOPS:
+            return None
+
+        for building in chosen_buildings:
+
+            if building not in self.buildings:
+                return None
+
+        if self.budget < const.ADVISOR_FEE:
+            return None
+
+        allocation = self.advisor.payFor(
+            self,
+            chosen_buildings
+        )
+
+        return allocation
     
     # Function for the UI display for the user
     def displayState(self):

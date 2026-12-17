@@ -67,7 +67,7 @@ def instructions():
 def display_game(game):
 
     print("\n" + "=" * 60)
-    print("UST Campus Resouce Manager".center(60))
+    print("UST Campus Resource Manager".center(60))
     print("=" * 60)
 
     print(f"Round: {game.round}/{const.MAX_ROUNDS}")
@@ -148,7 +148,7 @@ def gamePlay():
             game.displayState()
 
         elif choice == "5":
-            print("AI Advisor")
+            advisor_menu(game, allocation)
 
         elif choice == "6":
             trivia_menu(game)
@@ -647,6 +647,164 @@ def trivia_menu(game):
     print("\nFeedback:")
     print(question["feedback"])
 
+def advisor_menu(game, allocation):
+
+    while True:
+
+        print("\n" + "=" * 60)
+        print("AI Advisor".center(60))
+        print("=" * 60)
+
+        event = "Active" if game.campus_event else "Inactive"
+
+        print(f"Campus Event: {event}")
+        print(f"Available Budget: ${game.budget:.2f}")
+        print(f"Advisor Fee: ${const.ADVISOR_FEE:.2f}")
+
+        print("[1] View Baysetion Demand Forcast")
+        print("[2] Reqiest AI Resource Allocation")
+        print("[0] Return")
+
+        choice = input("\nEnter your choice: ").strip()
+
+        if choice == "1":
+            demand_forecast(game)
+
+        elif choice == "2":
+            advisor_allocation(game, allocation)
+
+        elif choice == "0":
+            return
+
+        else: 
+            print("Invalid selection")
+
+        input("\nPress Enter to continue...")
+
+def demand_forecast(game):
+
+    print("\n" + "=" * 60)
+    print("Bayesian Demand Foreact".center(60))
+    print("=" * 60)
+
+    event = "Active" if game.campus_event else "Inactive"
+
+    print(f"Campus Event: {event}")
+
+    if game.campus_event:
+        print("Warning: Increased campus activity expected")
+
+    print("-" * 60)
+
+    print(
+        f"{'Building':<15} "
+        f"{'Level':<6} "
+        f"{'High Demand':<12} "
+        f"{'Expected Units:':<11} "
+        f"{'Risk':<10}"
+    )
+
+    print("-" * 60)
+
+    for name, building in game.buildings.items():
+
+        probability = dp.predict_high_demand(
+            building.level,
+            game.campus_event
+        )
+
+        expected = dp.predict_demand(
+            building.level,
+            game.campus_event
+        )
+
+        lowest_stock = min(building.stock.values())
+
+        if lowest_stock < const.NORMAL_DEMAND:
+            risk = "Critical!"
+
+        elif lowest_stock < const.HIGH_DEMAND:
+            risk = "At Risk"
+
+        else:
+            risk = "Safe"
+
+        print(
+            f"{name:<15} "
+            f"{building.level:<6} "
+            f"{probability:12.2%} "
+            f"{expected:<11.2f} "
+            f"{risk:<10}"
+        )
+
+    print("-" * 60)
+
+    print("Expected Units = predicted demand per resouce")
+    print("Critical = Shortage even under normal demand")
+    print("At Risk  = Shortage possible under high demand")
+    print("Safe     = Enough stock for either demand level")
+
+def advisor_allocation(game, allocation):
+
+    print("\n" + "=" * 60)
+    print("AI Resource Allocation".center(60))
+    print("=" * 60)
+
+    if game.budget < const.ADVISOR_FEE:
+        print("Insufficient budget for advisor")
+        return
+
+    if not any(game.inventory.values()):
+        print("Puchase resources before using the advisor")
+        return
+
+    buildings = list(game.buildings.keys())
+
+    selected = []
+
+    for i, building in enumerate(buildings, start=1):
+        print(f"[{i}] {building}")
+
+    print("\nSelect up to 5 buildings")
+    print("Enter 0 when finished")
+
+    while len(selected) < const.MAX_STOPS:
+
+        choice = input("\nSelect a building: ").strip()
+
+        if choice == "0":
+            break
+
+        if not choice.isdecimal():
+            print("Invalid Selection")
+            continue
+
+        choice = int(choice)
+
+        if choice < 1 or choice > len(buildings):
+            print("Invalid building")
+            continue
+
+        building = buildings[choice - 1]
+
+        if building in selected:
+            print("Building already selected")
+            continue
+
+        selected.append(building)
+
+        print(f"Added: {building}")
+        print(f"Selected: {len(selected)}/{const.MAX_STOPS}")
+
+    if not selected:
+        print("No buildings selected")
+        return
+
+    print("\nSelected Buildings")
+    print("-" * 60)
+
+    for building in selected:
+        print(f"- {building}")
 
 
 def simulator():
