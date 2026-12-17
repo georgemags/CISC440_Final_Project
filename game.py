@@ -245,7 +245,7 @@ class GameState:
 
         return score
     
-    def advanceRound(self, allocation): # Advance the game to the next round
+    def advanceRound(self, allocation):
 
         if self.game_over():
             return False
@@ -274,6 +274,7 @@ class GameState:
                 self.allocate_resources(
                     building_name, resource, amount
                 )
+
         self.random_events()
 
         self.round += 1

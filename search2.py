@@ -242,7 +242,7 @@ def best_first_graph_search(problem: Problem, f: Callable[[Node], float], *, ret
     - f(node): priority score (lower expands sooner)
     Returns goal Node (or (goal Node, metrics) if return_metrics=True).
     """
-    f = memoize(f)
+    #f = memoize(f)
 
     start = Node(problem.initial)
     frontier = PriorityQueue(key=f)
