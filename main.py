@@ -154,10 +154,21 @@ def gamePlay():
             trivia_menu(game)
 
         elif choice == "7":
-            game.advanceRound({})
+            success = game.advanceRound(allocation)
+
+            if success:
+                allocation.clear()
+                print("\nRound completed successfully")
+
+            else:
+                print("\nUable to complete round")
+                print("Check your inventory and transportation budget")
+
 
         elif choice == "8":
             game = GameState()
+            allocation.clear()
+
             print("\nGame restarted!")
 
         elif choice == "9":
@@ -211,6 +222,10 @@ def purchase_menu(game):
         return
 
     choice = int(choice)
+
+    if choice < 1 or choice > len(const.RESOURCES):
+        print("Invalid resource selection.")
+        return
 
     resource = const.RESOURCES[choice - 1]
 
