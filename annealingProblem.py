@@ -5,24 +5,19 @@ import random
 
 import campus
 import constants as const
-import advisor
+
 
 # To do: Implement upgrade themselves, benefits, budget, etc / whatever used in the game itself and add simulated annealing.
 
 # Used for simulated annealing.
 class AllocationProblem(search1.Problem):
-    def __init__(self, building_list, levels, inventory, predicted_demand):
+    def __init__(self, building_list, levels, inventory, predicted_demand, current_stock, rounds_left):
         self.buildings = building_list # Building order; the five chosen stops that the crew chose to visit.
         self.levels = levels # The maximum level of upgrades that can be done for each building.
         self.inventory = inventory # Player's current inventory.
-        
-        # Because the building's level lowers how harsh a building's demand can randomly need the next round,
-        # the advisor should thus take into account each building's level when they suggest resource allocation to
-        # the five buildings. 
-        # 
-        # Ergo, by knowing what a "typical" demand spike is for each building level, the advisor can make a better 
-        # allocation suggestion.
-        self.predicted_demand = predicted_demand
+        self.predicted_demand = predicted_demand # Expected demand per round from the Bayesian network: {building name: {resource: units}}.
+        self.current_stock = current_stock # Each chosen building's stock right now: {building name: {resource: units}}.
+        self.rounds_left = rounds_left # Rounds left in the game.
         
         start = [] 
         for b in building_list:
@@ -33,23 +28,46 @@ class AllocationProblem(search1.Problem):
         super().__init__(tuple(start))
     
     def actions(self, state):
-        pass
+        acts = []
+        num_b = len(self.buildings)
+        num_r = len(const.RESOURCES)
+        for r in range(num_r):
+            used = sum(state[b][r] for b in range(num_b))
+            limit = self.inventory[const.RESOURCES[r]]
+            for b in range(num_b):
+                if used < limit:
+                    acts.append(("add", b, r))
+                if state[b][r] > 0:
+                    acts.append(("remove", b, r))
+                    for b2 in range(num_b):
+                        if b2 != b:
+                            acts.append(("move", b, r, b2))
+        return acts
     
     def result(self, state, action):
-        pass
+        todo = action[0]
+        grid = [list(row) for row in state]
+        if todo == "add":
+            todo, b, r = action
+            grid[b][r] += 1
+        elif todo == "remove":
+            todo, b, r = action
+            grid[b][r] -= 1
+        elif todo == "move":
+            todo, b, r, b2 = action
+            grid[b][r] -= 1
+            grid[b2][r] += 1
+        return tuple(tuple(row) for row in grid)
     
     
-    # I was thinking maybe adding all four resources with weight 0.25 and then the path cost?
     def value(self, state):
-        need = 0 # Building has a shortage of resources.
+        total_shortage = 0 # Building has a shortage of resources.
         for i in range(len(self.buildings)):
             building = self.buildings[i]
-            
-            # NEEDS IMPLEMENTATION
-            # This is gonna need attention; because the "levels" represents an upgrade a building has (up to 20, the LEED Platinum Level; the max level)
-            # the random generated demand will be considerably lower. In other words, this implmentation depends on HOW the random demand is
-            # generated: if the advisor has a somewhat reliable way to PREDICT the demand (Bayesian network?) then the advisor can make a
-            # better allocation.
             for j in range(len(const.RESOURCES)):
-                pass
-        pass
+                resource = const.RESOURCES[j]
+                have = self.current_stock[building][resource] + state[i][j]
+                need = self.predicted_demand[building][resource] * self.rounds_left
+                if need > have:
+                    total_shortage += (need - have) ** 2
+        return -total_shortage
