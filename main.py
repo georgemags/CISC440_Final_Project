@@ -258,6 +258,56 @@ def purchase_menu(game):
         print("\nPuchase cancelled")
 
 def allocation_menu(game, allocation):
+
+    while True:
+        print("\n" + "=" * 60)
+        print("Resouce Allocation".center(60))
+        print("=" * 60)
+
+        print(f"Available Budget: ${game.budget:.2f}")
+        print(f"Delivery Stops: {len(allocation)/{const.MAX_STOPS}}")
+
+        print("-" * 60)
+
+        print("[1] Add Resouces")
+        print("[2] View Delivery Plan")
+        print("[3] remove Resouces")
+        print("[4] remove building")
+        print("[5] Clear Delivery Plan")
+        print("[0] Return")
+        choice = input("\nEnter your choice: ").strip()
+
+        if choice == "1":
+            add_allocation(game, allocation)
+
+        elif choice == "2":
+            view_allocation(game, allocation)
+
+        elif choice == "3":
+            print("Remove Resources")
+
+        elif choice == "4":
+            print("Remove Building")
+
+        elif choice == "5":
+
+            confirm = input(
+                "Clear delivery plan? Y/N: "
+            ).strip().lower()
+
+            if confirm == "y":
+                allocation.clear()
+                print("\nDelivery plan cleared.")
+
+        elif choice == "0":
+            return
+
+        else:
+            print("Invalid selection.")
+
+        input("\nPress Enter to continue...")
+
+def add_allocation(game, allocation):
     
     print("\n" + "=" * 60)
     print("Allocate Resources".center(60))
@@ -297,7 +347,12 @@ def allocation_menu(game, allocation):
 
         name = resource.replace("_", " ").title()
 
-        player_stock = game.inventory[resource]
+        already_allocated = 0
+
+        for resources in allocation.values():
+            already_allocated += resources.get(resource, 0)
+
+        player_stock = game.inventory[resource] - already_allocated
 
         building_stock = game.buildings[building_name].stock[resource]
 
@@ -359,6 +414,15 @@ def allocation_menu(game, allocation):
     print(f"Resource: {resource}")
     print(f"Quantity added: {quantity}")
 
+    view_allocation(game, allocation)
+
+
+def view_allocation(game, allocation):
+
+    if not allocation:
+        print("\nNo deliveries currently scheduled.")
+        return
+
     print("\nCurrent Delivery Plan")
     print("=" * 60)
 
@@ -387,6 +451,9 @@ def allocation_menu(game, allocation):
 
         if cost > game.budget:
             print("Warning: insufficient transportation budget")
+    else:
+
+        print("Unable to calculate a valid deliveery route")
     
 def upgrade_menu(game):
 
