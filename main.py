@@ -7,7 +7,7 @@ import simulation
 def main_menu():
 
     print("\n" + "=" * 60)
-    print("UST Campus Resource Manager".center(60))
+    print("Tommie Green Manager".center(60))
     print("=" * 60)
 
     print("\n[1] Play Game")
